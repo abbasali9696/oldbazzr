@@ -1,0 +1,72 @@
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Register - MyShop</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<header>
+    <h1>MyShop</h1>
+
+    <nav>
+        <a href="/">Home</a>
+        <a href="/login">Login</a>
+    </nav>
+</header>
+
+<div class="form-container">
+
+    <h2>Create Your Account</h2>
+
+    {% for message in get_flashed_messages() %}
+        <p>{{ message }}</p>
+    {% endfor %}
+
+    <form method="POST">
+
+        <input
+            type="text"
+            name="name"
+            placeholder="Enter your full name"
+            required
+        >
+
+        <input
+            type="email"
+            name="email"
+            placeholder="Enter your email"
+            required
+        >
+
+        <input
+            type="password"
+            name="password"
+            placeholder="Create password (minimum 8 characters)"
+            minlength="8"
+            required
+        >
+
+        <button type="submit">Register Now</button>
+
+    </form>
+
+    <p>Already have an account?</p>
+
+    <a href="/login">Login Here</a>
+
+</div>
+
+<footer>
+    <p>© 2026 MyShop</p>
+</footer>
+
+</body>
+</html>

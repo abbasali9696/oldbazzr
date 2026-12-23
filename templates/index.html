@@ -1,0 +1,59 @@
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>MyShop - Online Shopping</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+   <link rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header>
+    <h1>oldbazzr</h1>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/cart">Cart</a>
+
+        {% if current_user.is_authenticated %}
+            <span>Hi, {{ current_user.name }}</span>
+            <a href="/logout">Logout</a>
+        {% else %}
+            <a href="/login">Login</a>
+            <a href="/register">Register</a>
+        {% endif %}
+    </nav>
+</header>
+
+<section class="hero">
+    <h2>Welcome to MyShop</h2>
+    <p>Everything you need, all in one place!</p>
+    <a href="#products" class="shop-btn">Shop Now</a>
+</section>
+
+<h2 class="heading" id="products">Our Products</h2>
+
+<div class="products">
+    {% for product in products %}
+    <div class="product">
+        <div class="product-icon">🛍️</div>
+        <h3>the bag</h3>
+        <p>₹2000</p>
+        <a href=https://amzn.in/d/01cAHXXz class="btn">Add to Cart</a>
+        <br
+        <div class="product-icon">🛍️</div>
+        <h3>bbbag</h3>
+        <p>₹2000</p>
+        <a href=https://amzn.in/d/01cAHXXz class="btn">Add to Cart</a>
+    </div>
+    {% endfor %}
+
+
+<footer>
+    <p>© 2026 MyShop | Online Shopping Store</p>
+</footer>
+
+</body>
+</html>
+

@@ -1,0 +1,7 @@
+flask
+flask-login
+flask-sqlalchemy
+razorpay
+python-dotenv
+openpyxl
+

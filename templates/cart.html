@@ -1,0 +1,149 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Shopping Cart - MyShop</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<header>
+    <h1>MyShop</h1>
+
+    <nav>
+        <a href="/">Home</a>
+        <a href="/cart">Cart</a>
+
+        {% if current_user.is_authenticated %}
+            <a href="/logout">Logout</a>
+        {% else %}
+            <a href="/login">Login</a>
+        {% endif %}
+    </nav>
+</header>
+
+<div class="cart-container">
+
+    <h2>🛒 Your Shopping Cart</h2>
+
+    {% for item in cart_items %}
+
+    <div class="cart-item">
+
+        <h3>{{ item.name }}</h3>
+
+        <p>Quantity: {{ item.quantity }}</p>
+
+        <p>Price: ₹{{ item.price * item.quantity }}</p>
+
+        <form method="POST" action="/remove/{{ item.id }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit">Remove</button>
+        </form>
+
+    </div>
+
+    {% else %}
+
+    <p>Your cart is empty.</p>
+
+    {% endfor %}
+
+    <h2>Total Amount: ₹{{ total }}</h2>
+
+    {% if cart_items %}
+
+        {% if current_user.is_authenticated %}
+
+            <button id="payButton">Pay Now</button>
+
+        {% else %}
+
+            <a href="/login" class="btn">
+                Login to Checkout
+            </a>
+
+        {% endif %}
+
+    {% endif %}
+
+    <br><br>
+
+    <a href="/">Continue Shopping</a>
+
+</div>
+
+<footer>
+    <p>© 2026 MyShop | Online Shopping Store</p>
+</footer>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<script>
+document.getElementById("payButton")?.addEventListener("click", async () => {
+
+    try {
+        const response = await fetch("/create-payment", {
+            method: "POST",
+            headers: { "X-CSRF-Token": "{{ csrf_token() }}" }
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            alert(data.error || "Unable to start payment");
+            return;
+        }
+
+        const options = {
+            key: data.key,
+            amount: data.amount,
+            currency: "INR",
+            name: "MyShop",
+            description: "Shopping Payment",
+            order_id: data.order_id,
+
+            handler: async function(payment) {
+
+                try {
+                    const result = await fetch("/verify-payment", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "X-CSRF-Token": "{{ csrf_token() }}"
+                        },
+                        body: JSON.stringify({
+                            ...payment,
+                            local_order_id: data.local_order_id
+                        })
+                    });
+
+                    const verified = await result.json();
+
+                    if (result.ok && verified.status === "success") {
+                        alert("Payment Successful!");
+                        window.location.href = "/";
+                    } else {
+                        alert("Payment verification failed.");
+                    }
+                } catch (error) {
+                    alert("Could not confirm your payment. Please don't pay again until you've checked. Payment ID: " + payment.razorpay_payment_id);
+                }
+            }
+        };
+
+        new Razorpay(options).open();
+
+    } catch (error) {
+        alert("Something went wrong. Please try again.");
+    }
+});
+</script>
+
+</body>
+</html>
